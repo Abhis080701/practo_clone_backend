@@ -5,7 +5,7 @@ pipeline {
     environment {
         IMAGE_NAME = 'practo-clone-backend'
         CONTAINER_NAME = 'practo-backend'
-        HOST_PORT = '8081'
+        HOST_PORT = '8082'
 
         // Nexus Docker hosted repository
         NEXUS_REGISTRY = 'localhost:18444'
