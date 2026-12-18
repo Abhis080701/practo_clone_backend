@@ -46,12 +46,10 @@ public class Doctor {
 	private boolean available;
 
 	public Doctor() {
-		// TODO Auto-generated constructor stub
 	}
 
 	public Doctor(long id, String name, String imagePath, String email, String specialization, String qualification,
 			int experience, int age, long mobileNo, String address, boolean available) {
-		super();
 		this.id = id;
 		this.name = name;
 		this.imagePath = imagePath;

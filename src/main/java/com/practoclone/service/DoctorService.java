@@ -1,23 +1,22 @@
 package com.practoclone.service;
 
+import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 
+import com.practoclone.dto.DoctorUpdateRequest;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.practoclone.model.Doctor;
 
 public interface DoctorService {
-	Doctor createDoctor(Doctor doctor,MultipartFile imageFile) throws Exception; // create Doctor
+	Doctor createDoctor(Doctor doctor, MultipartFile imageFile) throws IOException;
 
-	List<Doctor> getAllDoctors(); // Fetch Doctors
+	List<Doctor> getAllDoctors();
 	
 	Doctor getDoctorById(Long id);
 
-	Optional<Doctor> findDoctorById(Long id);
-
 	void deleteDoctorById(Long id);
 
-	Doctor updateDoctor(Long id, Doctor updatedDoctor); // Method to update a doctor by ID
+	Doctor updateDoctor(Long id, DoctorUpdateRequest updatedDoctor, MultipartFile imageFile) throws IOException;
 
 }

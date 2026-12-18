@@ -1,38 +1,34 @@
 package com.practoclone.util;
 
-import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.util.List;
+import java.io.InputStream;
+import java.util.Locale;
 
-public class FileUtil {
+public final class FileUtil {
 
+    private FileUtil() {
+    }
 
-    private static final List<String> ALLOWED_IMAGE_TYPES = List.of("image/jpeg", "image/png", "image/gif", "image/webp");
-
-    public static MultipartFile convertPathToMultipart(String filePath) throws IOException {
-        if (filePath == null || filePath.isEmpty()) return null;
-
-        File file = new File(filePath);
-        FileInputStream input = new FileInputStream(file);
-
-        String mimeType = Files.probeContentType(file.toPath());
-
-      
-        if (mimeType == null || !ALLOWED_IMAGE_TYPES.contains(mimeType)) {
-            throw new IOException("Invalid file type. Only images (JPG, PNG, GIF, WEBP) are allowed.");
-        }
-
-        return new MockMultipartFile(
-                "imageFile",     // Field name
-                file.getName(),  // Original file name
-                mimeType,        // Validated MIME type
-                input           // File content
-        );
+    public static boolean hasValidImageSignature(InputStream input, String contentType) throws IOException {
+        byte[] header = input.readNBytes(12);
+        return switch (contentType.toLowerCase(Locale.ROOT)) {
+            case "image/jpeg" -> header.length >= 3
+                    && (header[0] & 0xFF) == 0xFF
+                    && (header[1] & 0xFF) == 0xD8
+                    && (header[2] & 0xFF) == 0xFF;
+            case "image/png" -> header.length >= 8
+                    && (header[0] & 0xFF) == 0x89
+                    && header[1] == 'P' && header[2] == 'N' && header[3] == 'G'
+                    && header[4] == 0x0D && header[5] == 0x0A
+                    && header[6] == 0x1A && header[7] == 0x0A;
+            case "image/gif" -> header.length >= 6
+                    && header[0] == 'G' && header[1] == 'I' && header[2] == 'F'
+                    && header[3] == '8' && (header[4] == '7' || header[4] == '9') && header[5] == 'a';
+            case "image/webp" -> header.length >= 12
+                    && header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F'
+                    && header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P';
+            default -> false;
+        };
     }
 }
 
